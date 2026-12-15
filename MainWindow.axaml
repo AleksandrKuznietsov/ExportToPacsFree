@@ -1,0 +1,106 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:ExportToPacsFree"
+        x:Class="ExportToPacsFree.MainWindow"
+        x:DataType="local:MainViewModel"
+        Title="ExportToPacsFree - export of DICOM files to PACS. (C) Alieksandr Kuznietsov"
+        Icon="/Assets/DicomIcon.ico"
+        Width="900" Height="600"
+        MinWidth="760" MinHeight="480"
+        WindowStartupLocation="CenterScreen">
+
+  <Window.Resources>
+    <!-- По умолчанию 32: значок сортировки вытесняет текст и флажок из заголовка -->
+    <x:Double x:Key="DataGridSortIconMinWidth">12</x:Double>
+  </Window.Resources>
+
+  <Window.Styles>
+    <Style Selector="DataGridRow" x:DataType="local:DicomFileItem">
+      <Setter Property="Background" Value="{Binding RowBrush}" />
+    </Style>
+    <Style Selector="DataGridColumnHeader">
+      <Setter Property="Padding" Value="12,0,4,0" />
+    </Style>
+  </Window.Styles>
+
+  <Grid ColumnDefinitions="320,*" ColumnSpacing="12" Margin="12">
+
+    <!-- Левая колонка: сервер и лог -->
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+      <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
+        <TextBlock Text="Local AE Title" Margin="0,8,0,0" />
+        <TextBox Grid.Column="1" x:Name="LocalAetBox" Text="{Binding LocalAet}" IsEnabled="{Binding !IsBusy}"
+                 ToolTip.Tip="AE Title of this program" />
+        <TextBlock Grid.Row="1" Text="PACS AE Title" Margin="0,8,0,0" />
+        <TextBox Grid.Row="1" Grid.Column="1" x:Name="RemoteAetBox" Text="{Binding RemoteAet}" IsEnabled="{Binding !IsBusy}"
+                 ToolTip.Tip="AE Title of the DICOM server" />
+        <TextBlock Grid.Row="2" Text="Host / IP" Margin="0,8,0,0" />
+        <TextBox Grid.Row="2" Grid.Column="1" x:Name="HostBox" Text="{Binding Host}" IsEnabled="{Binding !IsBusy}"
+                 ToolTip.Tip="IP address or host name of the PACS" />
+        <TextBlock Grid.Row="3" Text="DICOM port" Margin="0,8,0,0" />
+        <TextBox Grid.Row="3" Grid.Column="1" x:Name="PortBox" Text="{Binding Port}" IsEnabled="{Binding !IsBusy}"
+                 ToolTip.Tip="DICOM port of the PACS, 1-65535" />
+        <Button Grid.Row="4" x:Name="EchoButton" Content="Echo" Command="{Binding EchoCommand}" VerticalAlignment="Top"
+                ToolTip.Tip="Check the connection to the server" />
+        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Status}" Foreground="{Binding StatusBrush}"
+                   VerticalAlignment="Center" TextWrapping="Wrap" />
+      </Grid>
+
+      <TextBox Grid.Row="1" x:Name="LogBox" Text="{Binding LogText, Mode=OneWay}" IsReadOnly="True"
+               AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" />
+
+      <Button Grid.Row="2" x:Name="CloseButton" Content="Close" Click="OnCloseClick" />
+    </Grid>
+
+    <!-- Правая колонка: файлы -->
+    <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="10">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button x:Name="FilesButton" Content="Files..." Click="OnFilesClick" IsEnabled="{Binding !IsBusy}"
+                ToolTip.Tip="Select files to send" />
+        <Button x:Name="FolderButton" Content="Folder..." Click="OnFolderClick" IsEnabled="{Binding !IsBusy}"
+                ToolTip.Tip="Select a folder and find all DICOM files in it" />
+      </StackPanel>
+
+      <DataGrid Grid.Row="1" x:Name="FilesGrid" ItemsSource="{Binding Files}"
+                AutoGenerateColumns="False" CanUserReorderColumns="False" SelectionMode="Single"
+                GridLinesVisibility="All" BorderThickness="1" BorderBrush="Gray">
+        <DataGrid.Columns>
+          <DataGridTemplateColumn Width="52" CanUserSort="False" CanUserResize="False">
+            <DataGridTemplateColumn.Header>
+              <CheckBox x:Name="AllBox" MinWidth="0"
+                        IsChecked="{Binding $parent[Window].((local:MainViewModel)DataContext).AllSelected}" />
+            </DataGridTemplateColumn.Header>
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="local:DicomFileItem">
+                <CheckBox IsChecked="{Binding IsSelected}" MinWidth="0" Margin="12,0,0,0" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="Patient Name" Binding="{Binding PatientName}" Width="170" IsReadOnly="True" />
+          <DataGridTextColumn Header="Study Date" Binding="{Binding StudyDate}" Width="110" IsReadOnly="True" />
+          <DataGridTextColumn Header="Modality" Binding="{Binding Modality}" Width="95" IsReadOnly="True" />
+          <DataGridTemplateColumn Header="Result" Width="*" SortMemberPath="Result">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="local:DicomFileItem">
+                <TextBlock Text="{Binding Result}" ToolTip.Tip="{Binding Result}" Margin="12,0"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <ProgressBar Grid.Row="2" x:Name="Progress" Height="8" Value="{Binding ProgressValue}"
+                   Maximum="{Binding ProgressMaximum}" IsIndeterminate="{Binding IsWaiting}" />
+
+      <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+        <TextBlock Text="{Binding Files.Count, StringFormat='Total: {0}'}" />
+        <TextBlock Text="{Binding SelectedCount, StringFormat='Selected: {0}'}" />
+        <TextBlock Text="{Binding TransferredCount, StringFormat='Transferred: {0}'}" />
+      </StackPanel>
+      <Button Grid.Row="3" x:Name="SendButton" Content="SEND" FontWeight="Bold"
+              HorizontalAlignment="Right" Command="{Binding SendCommand}"
+              ToolTip.Tip="Send the selected files to the PACS" />
+    </Grid>
+  </Grid>
+</Window>

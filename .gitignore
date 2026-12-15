@@ -1,0 +1,13 @@
+bin/
+obj/
+publish/
+.vs/
+.vscode/
+.idea/
+*.user
+*.pfx
+*.log
+# Настройки и снимки с данными пациентов
+config.xml
+*.dcm
+DICOMDIR
