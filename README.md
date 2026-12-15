@@ -13,6 +13,10 @@
 
 Программа не изменяет выбранные файлы. Если сервер не принимает файлы в сжатии RLE или JPEG Lossless, они передаются распакованными, без потери качества. Файлы в других видах сжатия, которые сервер не поддерживает, не отправляются, причина указывается в колонке Result.
 
+## Скачать
+
+Готовые файлы лежат на странице [Releases](https://github.com/AleksandrKuznietsov/ExportToPacsFree/releases/latest): архив `win-x64` для Windows, `linux-x64` для Linux.
+
 ## Системные требования
 
 - Windows 10/11 x64 или 64-разрядный Linux (x64) с графической средой X11 или XWayland.
@@ -82,3 +86,7 @@ dotnet publish -p:PublishProfile=linux-x64
 ## Автор
 
 Alieksandr Kuznietsov, [telepacs.com.ua](https://telepacs.com.ua/?p=775)
+
+## Лицензия
+
+[MIT](LICENSE)
