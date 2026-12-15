@@ -85,7 +85,7 @@ dotnet publish -p:PublishProfile=linux-x64
 
 ## Автор
 
-Alieksandr Kuznietsov, [telepacs.com.ua](https://telepacs.com.ua/?p=775)
+Alieksandr Kuznietsov, [telepacs.com.ua](https://telepacs.com.ua/?p=1182)
 
 ## Лицензия
 
